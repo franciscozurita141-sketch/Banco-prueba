@@ -5,50 +5,39 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101318">
-<title>BANCO PRUEBA</title>
+<title>BANCO PRUEBA PRO</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:20px;background:#101318;color:white;font-family:Arial,sans-serif}
-main{max-width:600px;margin:auto}
+body{margin:0;padding:16px;background:#101318;color:white;font-family:Arial,sans-serif}
+main{max-width:650px;margin:auto}
 h1{text-align:center;color:#63e6a3;font-size:27px}
 .demo{text-align:center;color:#ffd36b;font-size:12px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:#1b2028;padding:18px;border-radius:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:#1b2028;padding:16px;border-radius:14px;margin-bottom:12px}
 small{color:#aab3c0}
-.value{font-size:27px;font-weight:bold;margin-top:10px}
-button{width:100%;padding:15px;margin-top:8px;border:0;border-radius:10px;background:#63e6a3;color:#101318;font-size:15px;font-weight:bold}
+.value{font-size:25px;font-weight:bold;margin-top:10px}
+button{width:100%;padding:14px;margin-top:8px;border:0;border-radius:10px;background:#63e6a3;color:#101318;font-size:14px;font-weight:bold}
 .secondary{background:#303846;color:white}
-input{width:100%;padding:12px;margin-top:7px;background:#101318;color:white;border:1px solid #495463;border-radius:8px;font-size:16px}
+.danger{background:#773b43;color:white}
+input,select{width:100%;padding:12px;margin-top:7px;background:#101318;color:white;border:1px solid #495463;border-radius:8px;font-size:16px}
 canvas{width:100%;background:#141920;border-radius:10px}
-.leyenda{display:flex;justify-content:space-around;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:13px}
-.rojo{color:#ff5252}
-.azul{color:#45a3ff}
+.leyenda{display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px;margin:12px 0;font-size:13px}
+.rojo{color:#ff5252}.azul{color:#45a3ff}
 .resultado{color:#63e6a3;font-size:14px;line-height:1.7}
-.prueba{padding:10px 0;border-bottom:1px solid #303846;font-size:13px;line-height:1.6}
+.prueba{padding:12px 0;border-bottom:1px solid #303846;font-size:13px;line-height:1.6}
+h3{margin-top:5px}
 </style>
 </head>
 <body>
 <main>
-<h1>BANCO PRUEBA</h1>
-<p class="demo">MODO DEMOSTRACIÓN · SIN ESP32</p>
+<h1>BANCO PRUEBA PRO</h1>
+<p class="demo">BANCO DE POTENCIA INERCIAL</p>
 
 <div class="grid">
-<div class="card">
-<small>RPM MOTOR</small>
-<div class="value" id="motor">0</div>
-</div>
-<div class="card">
-<small>RPM RODILLO</small>
-<div class="value" id="rodillo">0</div>
-</div>
-<div class="card">
-<small>POTENCIA</small>
-<div class="value" id="cv">0 CV</div>
-</div>
-<div class="card">
-<small>PAR MOTOR</small>
-<div class="value" id="nm">0 Nm</div>
-</div>
+<div class="card"><small>RPM MOTOR</small><div class="value" id="motor">0</div></div>
+<div class="card"><small>RPM RODILLO</small><div class="value" id="rodillo">0</div></div>
+<div class="card"><small>POTENCIA</small><div class="value" id="cv">0 CV</div></div>
+<div class="card"><small>PAR MOTOR</small><div class="value" id="nm">0 Nm</div></div>
 </div>
 
 <div class="card">
@@ -57,25 +46,18 @@ canvas{width:100%;background:#141920;border-radius:10px}
 </div>
 
 <div class="card">
-<h3>Curva de potencia</h3>
-
+<h3>Gráfica de potencia</h3>
 <div class="leyenda">
 <span class="rojo">● Potencia CV</span>
-<span class="azul">● RPM motor</span>
+<span class="azul">● Segunda prueba</span>
 </div>
-
-<canvas id="grafica" width="600" height="300"></canvas>
-
-<p class="resultado" id="maximos">
-Potencia máxima: 0 CV<br>
-RPM correspondientes: 0
-</p>
-
-<button onclick="iniciar()" id="inicio">INICIAR PRUEBA</button>
+<canvas id="grafica" width="650" height="340"></canvas>
+<p class="resultado" id="maximos">Potencia máxima: 0 CV</p>
+<button onclick="iniciar()">INICIAR PRUEBA</button>
 <button onclick="detener()" class="secondary">DETENER</button>
-<button onclick="guardar()" class="secondary">GUARDAR RESULTADO</button>
+<button onclick="guardar()">GUARDAR RESULTADO</button>
 <button onclick="reiniciar()" class="secondary">REINICIAR</button>
-<p id="estado">Listo para iniciar la prueba.</p>
+<p id="estado">Listo para iniciar.</p>
 </div>
 
 <div class="card">
@@ -89,32 +71,58 @@ RPM correspondientes: 0
 </div>
 
 <div class="card">
-<h3>Pruebas guardadas</h3>
+<h3>Comparar pruebas anteriores</h3>
+<label>Primera prueba</label>
+<select id="prueba1"></select>
+<label>Segunda prueba</label>
+<select id="prueba2"></select>
+<button onclick="comparar()">COMPARAR DOS PRUEBAS</button>
+<button onclick="verPrimera()" class="secondary">VER PRIMERA PRUEBA</button>
+<button onclick="verActual()" class="secondary">VOLVER A PRUEBA ACTUAL</button>
+<p id="comparacion" class="resultado">Selecciona dos pruebas para compararlas.</p>
+</div>
+
+<div class="card">
+<h3>Historial de pruebas</h3>
 <div id="historial">No hay pruebas guardadas.</div>
 </div>
 
-<p class="demo">Los valores actuales son simulados. Todavía no hay comunicación con el ESP32.</p>
+<p class="demo">Versión de demostración. La conexión real con ESP32 todavía está pendiente.</p>
 </main>
 
 <script>
 let intervalo=null;
 let tiempo=0;
+let datos=[];
 let potenciaMaxima=0;
 let rpmPotenciaMaxima=0;
-let datos=[];
+let modoGrafica="actual";
+let pruebaMostrada=null;
+let segundaComparacion=null;
+
+const CLAVE="pruebasDyno";
+
+function obtenerPruebas(){
+ try{return JSON.parse(localStorage.getItem(CLAVE)||"[]")}
+ catch(e){return []}
+}
+
+function guardarPruebas(p){
+ localStorage.setItem(CLAVE,JSON.stringify(p));
+}
 
 function iniciar(){
  if(intervalo)return;
  tiempo=0;
+ datos=[];
  potenciaMaxima=0;
  rpmPotenciaMaxima=0;
- datos=[];
-
- document.getElementById("estado").textContent="Prueba simulada en marcha";
- actualizarMaximos();
- dibujar();
-
+ modoGrafica="actual";
+ pruebaMostrada=null;
+ segundaComparacion=null;
+ document.getElementById("comparacion").textContent="Prueba en marcha.";
  intervalo=setInterval(actualizar,150);
+ dibujar();
 }
 
 function actualizar(){
@@ -136,11 +144,7 @@ function actualizar(){
  document.getElementById("nm").textContent=nm.toFixed(1)+" Nm";
  document.getElementById("velocidad").textContent=velocidad.toFixed(1)+" km/h";
 
- datos.push({
-  tiempo:tiempo,
-  cv:cv,
-  rpm:rpm
- });
+ datos.push({rpm:rpm,cv:cv,tiempo:tiempo});
 
  if(cv>potenciaMaxima){
   potenciaMaxima=cv;
@@ -154,9 +158,9 @@ function actualizar(){
 }
 
 function actualizarMaximos(){
- document.getElementById("maximos").innerHTML=
- "Potencia máxima: "+potenciaMaxima.toFixed(1)+" CV<br>"+
- "RPM correspondientes: "+rpmPotenciaMaxima.toLocaleString("es-ES");
+ document.getElementById("maximos").textContent=
+ "Potencia máxima: "+potenciaMaxima.toFixed(1)+
+ " CV a "+rpmPotenciaMaxima.toLocaleString("es-ES")+" RPM";
 }
 
 function detener(){
@@ -172,17 +176,150 @@ function detener(){
 function reiniciar(){
  detener();
  tiempo=0;
+ datos=[];
  potenciaMaxima=0;
  rpmPotenciaMaxima=0;
- datos=[];
+ modoGrafica="actual";
+ pruebaMostrada=null;
+ segundaComparacion=null;
 
- document.getElementById("motor").textContent="0";
- document.getElementById("rodillo").textContent="0";
+ ["motor","rodillo"].forEach(id=>document.getElementById(id).textContent="0");
  document.getElementById("cv").textContent="0 CV";
  document.getElementById("nm").textContent="0 Nm";
  document.getElementById("velocidad").textContent="0 km/h";
  document.getElementById("estado").textContent="Listo para iniciar.";
+ actualizarMaximos();
+ dibujar();
+}
 
+function guardar(){
+ if(datos.length===0){
+  document.getElementById("estado").textContent="No hay datos para guardar.";
+  return;
+ }
+
+ let pruebas=obtenerPruebas();
+ pruebas.unshift({
+  id:Date.now(),
+  fecha:new Date().toLocaleString("es-ES"),
+  cv:Number(potenciaMaxima.toFixed(2)),
+  rpm:rpmPotenciaMaxima,
+  datos:datos.map(d=>({...d}))
+ });
+
+ guardarPruebas(pruebas);
+ mostrarHistorial();
+ document.getElementById("estado").textContent="Prueba guardada correctamente.";
+}
+
+function mostrarHistorial(){
+ let pruebas=obtenerPruebas();
+ let historial=document.getElementById("historial");
+
+ if(!pruebas.length){
+  historial.textContent="No hay pruebas guardadas.";
+ }else{
+  historial.innerHTML=pruebas.map((p,i)=>
+   '<div class="prueba">'+
+   '<strong>Prueba '+(i+1)+'</strong><br>'+
+   p.fecha+'<br>'+
+   'Máximo: '+Number(p.cv).toFixed(1)+' CV<br>'+
+   'RPM: '+Number(p.rpm).toLocaleString("es-ES")+
+   '<button class="secondary" onclick="verPrueba('+i+')">VER GRÁFICA</button>'+
+   '<button class="danger" onclick="eliminar('+i+')">ELIMINAR</button>'+
+   '</div>'
+  ).join("");
+ }
+
+ actualizarSelectores();
+}
+
+function actualizarSelectores(){
+ let pruebas=obtenerPruebas();
+ ["prueba1","prueba2"].forEach(id=>{
+  let s=document.getElementById(id);
+  let anterior=s.value;
+  s.innerHTML="";
+  pruebas.forEach((p,i)=>{
+   let op=document.createElement("option");
+   op.value=i;
+   op.textContent="Prueba "+(i+1)+" - "+p.fecha+
+    " - "+Number(p.cv).toFixed(1)+" CV";
+   s.appendChild(op);
+  });
+  if(anterior!=="" && pruebas[Number(anterior)])s.value=anterior;
+ });
+}
+
+function verPrueba(i){
+ let p=obtenerPruebas()[i];
+ if(!p)return;
+ modoGrafica="historial";
+ pruebaMostrada=p;
+ segundaComparacion=null;
+ document.getElementById("maximos").textContent=
+ "Potencia máxima: "+Number(p.cv).toFixed(1)+
+ " CV a "+Number(p.rpm).toLocaleString("es-ES")+" RPM";
+ document.getElementById("comparacion").textContent=
+ "Visualizando una prueba anterior.";
+ dibujar();
+}
+
+function verPrimera(){
+ let pruebas=obtenerPruebas();
+ let i=Number(document.getElementById("prueba1").value);
+ if(!pruebas[i])return;
+ verPrueba(i);
+}
+
+function verActual(){
+ modoGrafica="actual";
+ pruebaMostrada=null;
+ segundaComparacion=null;
+ actualizarMaximos();
+ document.getElementById("comparacion").textContent=
+ "Visualizando la prueba actual.";
+ dibujar();
+}
+
+function comparar(){
+ let pruebas=obtenerPruebas();
+ let i=Number(document.getElementById("prueba1").value);
+ let j=Number(document.getElementById("prueba2").value);
+
+ if(!pruebas[i]||!pruebas[j]){
+  document.getElementById("comparacion").textContent=
+   "Necesitas guardar al menos dos pruebas.";
+  return;
+ }
+ if(i===j){
+  document.getElementById("comparacion").textContent=
+   "Selecciona dos pruebas diferentes.";
+  return;
+ }
+
+ modoGrafica="comparacion";
+ pruebaMostrada=pruebas[i];
+ segundaComparacion=pruebas[j];
+
+ document.getElementById("comparacion").textContent=
+ "Prueba 1: "+pruebaMostrada.cv+" CV a "+
+ Number(pruebaMostrada.rpm).toLocaleString("es-ES")+" RPM"+
+ " | Prueba 2: "+segundaComparacion.cv+" CV a "+
+ Number(segundaComparacion.rpm).toLocaleString("es-ES")+" RPM";
+
+ dibujar();
+}
+
+function eliminar(i){
+ if(!confirm("¿Quieres eliminar esta prueba?"))return;
+ let pruebas=obtenerPruebas();
+ pruebas.splice(i,1);
+ guardarPruebas(pruebas);
+ modoGrafica="actual";
+ pruebaMostrada=null;
+ segundaComparacion=null;
+ mostrarHistorial();
  actualizarMaximos();
  dibujar();
 }
@@ -190,21 +327,35 @@ function reiniciar(){
 function dibujar(){
  let c=document.getElementById("grafica");
  let ctx=c.getContext("2d");
-
- let w=c.width;
- let h=c.height;
- let izq=55;
- let der=55;
- let arriba=20;
- let abajo=35;
- let ancho=w-izq-der;
- let alto=h-arriba-abajo;
+ let w=c.width,h=c.height;
+ let izq=55,der=15,arriba=25,abajo=40;
+ let ancho=w-izq-der,alto=h-arriba-abajo;
 
  ctx.clearRect(0,0,w,h);
 
- // Cuadrícula
+ let series=[];
+ if(modoGrafica==="actual" && datos.length){
+  series=[{datos:datos,color:"#ff5252"}];
+ }else if(modoGrafica==="historial" && pruebaMostrada){
+  series=[{datos:pruebaMostrada.datos||[],color:"#ff5252"}];
+ }else if(modoGrafica==="comparacion"){
+  series=[
+   {datos:pruebaMostrada.datos||[],color:"#ff5252"},
+   {datos:segundaComparacion.datos||[],color:"#45a3ff"}
+  ];
+ }
+
+ let maxRPM=10000,maxCV=20;
+ series.forEach(s=>{
+  s.datos.forEach(d=>{
+   maxRPM=Math.max(maxRPM,Number(d.rpm)||0);
+   maxCV=Math.max(maxCV,Number(d.cv)||0);
+  });
+ });
+ maxRPM=Math.ceil(maxRPM/1000)*1000;
+ maxCV=Math.ceil(maxCV/5)*5;
+
  ctx.strokeStyle="#303846";
- ctx.lineWidth=1;
  ctx.fillStyle="#aab3c0";
  ctx.font="12px Arial";
  ctx.textAlign="right";
@@ -215,14 +366,19 @@ function dibujar(){
   ctx.moveTo(izq,y);
   ctx.lineTo(w-der,y);
   ctx.stroke();
-
-  ctx.fillText((20-i*5).toString(),izq-10,y+4);
-  ctx.textAlign="left";
-  ctx.fillText((15000-i*3750).toLocaleString("es-ES"),w-der+8,y+4);
-  ctx.textAlign="right";
+  ctx.fillText((maxCV*(4-i)/4).toFixed(0),izq-10,y+4);
  }
 
- // Ejes
+ for(let i=0;i<=4;i++){
+  let x=izq+ancho*i/4;
+  ctx.beginPath();
+  ctx.moveTo(x,arriba);
+  ctx.lineTo(x,h-abajo);
+  ctx.stroke();
+  ctx.textAlign="center";
+  ctx.fillText(Math.round(maxRPM*i/4).toLocaleString("es-ES"),x,h-20);
+ }
+
  ctx.strokeStyle="#aab3c0";
  ctx.beginPath();
  ctx.moveTo(izq,arriba);
@@ -230,83 +386,27 @@ function dibujar(){
  ctx.lineTo(w-der,h-abajo);
  ctx.stroke();
 
- // Etiquetas
  ctx.fillStyle="#ff5252";
- ctx.textAlign="center";
- ctx.fillText("CV",18,15);
-
- ctx.fillStyle="#45a3ff";
- ctx.fillText("RPM",w-22,15);
-
+ ctx.textAlign="left";
+ ctx.fillText("CV",5,15);
  ctx.fillStyle="#aab3c0";
- ctx.fillText("Tiempo (segundos)",w/2,h-7);
+ ctx.textAlign="center";
+ ctx.fillText("RPM MOTOR",w/2,h-5);
 
- // Línea roja: potencia
- if(datos.length>0){
-  ctx.strokeStyle="#ff5252";
+ series.forEach(s=>{
+  if(!s.datos.length)return;
+  ctx.strokeStyle=s.color;
   ctx.lineWidth=3;
   ctx.beginPath();
 
-  datos.forEach((d,i)=>{
-   let x=izq+(d.tiempo/12)*ancho;
-   let y=arriba+alto-(d.cv/20)*alto;
-
+  s.datos.forEach((d,i)=>{
+   let x=izq+(Number(d.rpm)/maxRPM)*ancho;
+   let y=arriba+alto-(Number(d.cv)/maxCV)*alto;
    if(i===0)ctx.moveTo(x,y);
    else ctx.lineTo(x,y);
   });
   ctx.stroke();
-
-  // Línea azul: RPM motor
-  ctx.strokeStyle="#45a3ff";
-  ctx.lineWidth=3;
-  ctx.beginPath();
-
-  datos.forEach((d,i)=>{
-   let x=izq+(d.tiempo/12)*ancho;
-   let y=arriba+alto-(d.rpm/15000)*alto;
-
-   if(i===0)ctx.moveTo(x,y);
-   else ctx.lineTo(x,y);
-  });
-  ctx.stroke();
- }
-}
-
-function guardar(){
- if(datos.length===0){
-  document.getElementById("estado").textContent="No hay ninguna prueba para guardar.";
-  return;
- }
-
- let pruebas=JSON.parse(localStorage.getItem("pruebasDyno")||"[]");
-
- pruebas.unshift({
-  fecha:new Date().toLocaleString("es-ES"),
-  cv:potenciaMaxima.toFixed(1),
-  rpm:rpmPotenciaMaxima,
-  datos:datos
  });
-
- localStorage.setItem("pruebasDyno",JSON.stringify(pruebas));
- mostrarHistorial();
-
- document.getElementById("estado").textContent="Resultado guardado.";
-}
-
-function mostrarHistorial(){
- let pruebas=JSON.parse(localStorage.getItem("pruebasDyno")||"[]");
-
- document.getElementById("historial").innerHTML=
- pruebas.length
- ?pruebas.map((p,i)=>
-  '<div class="prueba">'+
-  '<strong>Prueba '+(i+1)+'</strong><br>'+
-  p.fecha+'<br>'+
-  'Potencia máxima: '+p.cv+' CV<br>'+
-  'RPM: '+Number(p.rpm).toLocaleString("es-ES")+
-  '</div>'
- ).join("")
- :"No hay pruebas guardadas.";
 }
 
 mostrarHistorial();
