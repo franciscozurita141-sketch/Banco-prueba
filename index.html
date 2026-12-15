@@ -20,6 +20,11 @@ button{width:100%;padding:15px;margin-top:8px;border:0;border-radius:10px;backgr
 .secondary{background:#303846;color:white}
 input{width:100%;padding:12px;margin-top:7px;background:#101318;color:white;border:1px solid #495463;border-radius:8px;font-size:16px}
 canvas{width:100%;background:#141920;border-radius:10px}
+.leyenda{display:flex;justify-content:space-around;flex-wrap:wrap;gap:10px;margin:12px 0;font-size:13px}
+.rojo{color:#ff5252}
+.azul{color:#45a3ff}
+.resultado{color:#63e6a3;font-size:14px;line-height:1.7}
+.prueba{padding:10px 0;border-bottom:1px solid #303846;font-size:13px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -53,7 +58,19 @@ canvas{width:100%;background:#141920;border-radius:10px}
 
 <div class="card">
 <h3>Curva de potencia</h3>
-<canvas id="grafica" width="600" height="220"></canvas>
+
+<div class="leyenda">
+<span class="rojo">● Potencia CV</span>
+<span class="azul">● RPM motor</span>
+</div>
+
+<canvas id="grafica" width="600" height="300"></canvas>
+
+<p class="resultado" id="maximos">
+Potencia máxima: 0 CV<br>
+RPM correspondientes: 0
+</p>
+
 <button onclick="iniciar()" id="inicio">INICIAR PRUEBA</button>
 <button onclick="detener()" class="secondary">DETENER</button>
 <button onclick="guardar()" class="secondary">GUARDAR RESULTADO</button>
@@ -83,14 +100,20 @@ canvas{width:100%;background:#141920;border-radius:10px}
 let intervalo=null;
 let tiempo=0;
 let potenciaMaxima=0;
+let rpmPotenciaMaxima=0;
 let datos=[];
 
 function iniciar(){
  if(intervalo)return;
  tiempo=0;
  potenciaMaxima=0;
+ rpmPotenciaMaxima=0;
  datos=[];
+
  document.getElementById("estado").textContent="Prueba simulada en marcha";
+ actualizarMaximos();
+ dibujar();
+
  intervalo=setInterval(actualizar,150);
 }
 
@@ -113,68 +136,176 @@ function actualizar(){
  document.getElementById("nm").textContent=nm.toFixed(1)+" Nm";
  document.getElementById("velocidad").textContent=velocidad.toFixed(1)+" km/h";
 
- potenciaMaxima=Math.max(potenciaMaxima,cv);
- datos.push(cv);
+ datos.push({
+  tiempo:tiempo,
+  cv:cv,
+  rpm:rpm
+ });
+
+ if(cv>potenciaMaxima){
+  potenciaMaxima=cv;
+  rpmPotenciaMaxima=rpm;
+ }
+
+ actualizarMaximos();
  dibujar();
 
  if(tiempo>=12)detener();
 }
 
+function actualizarMaximos(){
+ document.getElementById("maximos").innerHTML=
+ "Potencia máxima: "+potenciaMaxima.toFixed(1)+" CV<br>"+
+ "RPM correspondientes: "+rpmPotenciaMaxima.toLocaleString("es-ES");
+}
+
 function detener(){
  if(intervalo){
- clearInterval(intervalo);
- intervalo=null;
+  clearInterval(intervalo);
+  intervalo=null;
  }
  document.getElementById("estado").textContent=
- "Prueba detenida. Máximo: "+potenciaMaxima.toFixed(1)+" CV";
+ "Prueba detenida. Máximo: "+potenciaMaxima.toFixed(1)+
+ " CV a "+rpmPotenciaMaxima.toLocaleString("es-ES")+" RPM";
 }
 
 function reiniciar(){
  detener();
  tiempo=0;
  potenciaMaxima=0;
+ rpmPotenciaMaxima=0;
  datos=[];
+
  document.getElementById("motor").textContent="0";
  document.getElementById("rodillo").textContent="0";
  document.getElementById("cv").textContent="0 CV";
  document.getElementById("nm").textContent="0 Nm";
  document.getElementById("velocidad").textContent="0 km/h";
  document.getElementById("estado").textContent="Listo para iniciar.";
+
+ actualizarMaximos();
  dibujar();
 }
 
 function dibujar(){
  let c=document.getElementById("grafica");
  let ctx=c.getContext("2d");
- ctx.clearRect(0,0,c.width,c.height);
- ctx.strokeStyle="#63e6a3";
- ctx.lineWidth=4;
+
+ let w=c.width;
+ let h=c.height;
+ let izq=55;
+ let der=55;
+ let arriba=20;
+ let abajo=35;
+ let ancho=w-izq-der;
+ let alto=h-arriba-abajo;
+
+ ctx.clearRect(0,0,w,h);
+
+ // Cuadrícula
+ ctx.strokeStyle="#303846";
+ ctx.lineWidth=1;
+ ctx.fillStyle="#aab3c0";
+ ctx.font="12px Arial";
+ ctx.textAlign="right";
+
+ for(let i=0;i<=4;i++){
+  let y=arriba+alto*i/4;
+  ctx.beginPath();
+  ctx.moveTo(izq,y);
+  ctx.lineTo(w-der,y);
+  ctx.stroke();
+
+  ctx.fillText((20-i*5).toString(),izq-10,y+4);
+  ctx.textAlign="left";
+  ctx.fillText((15000-i*3750).toLocaleString("es-ES"),w-der+8,y+4);
+  ctx.textAlign="right";
+ }
+
+ // Ejes
+ ctx.strokeStyle="#aab3c0";
  ctx.beginPath();
- datos.forEach((v,i)=>{
- let x=20+i*(560/Math.max(datos.length,1));
- let y=195-v*8;
- if(i===0)ctx.moveTo(x,y);
- else ctx.lineTo(x,y);
- });
+ ctx.moveTo(izq,arriba);
+ ctx.lineTo(izq,h-abajo);
+ ctx.lineTo(w-der,h-abajo);
  ctx.stroke();
+
+ // Etiquetas
+ ctx.fillStyle="#ff5252";
+ ctx.textAlign="center";
+ ctx.fillText("CV",18,15);
+
+ ctx.fillStyle="#45a3ff";
+ ctx.fillText("RPM",w-22,15);
+
+ ctx.fillStyle="#aab3c0";
+ ctx.fillText("Tiempo (segundos)",w/2,h-7);
+
+ // Línea roja: potencia
+ if(datos.length>0){
+  ctx.strokeStyle="#ff5252";
+  ctx.lineWidth=3;
+  ctx.beginPath();
+
+  datos.forEach((d,i)=>{
+   let x=izq+(d.tiempo/12)*ancho;
+   let y=arriba+alto-(d.cv/20)*alto;
+
+   if(i===0)ctx.moveTo(x,y);
+   else ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+
+  // Línea azul: RPM motor
+  ctx.strokeStyle="#45a3ff";
+  ctx.lineWidth=3;
+  ctx.beginPath();
+
+  datos.forEach((d,i)=>{
+   let x=izq+(d.tiempo/12)*ancho;
+   let y=arriba+alto-(d.rpm/15000)*alto;
+
+   if(i===0)ctx.moveTo(x,y);
+   else ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+ }
 }
 
 function guardar(){
+ if(datos.length===0){
+  document.getElementById("estado").textContent="No hay ninguna prueba para guardar.";
+  return;
+ }
+
  let pruebas=JSON.parse(localStorage.getItem("pruebasDyno")||"[]");
+
  pruebas.unshift({
- fecha:new Date().toLocaleString("es-ES"),
- cv:potenciaMaxima.toFixed(1)
+  fecha:new Date().toLocaleString("es-ES"),
+  cv:potenciaMaxima.toFixed(1),
+  rpm:rpmPotenciaMaxima,
+  datos:datos
  });
+
  localStorage.setItem("pruebasDyno",JSON.stringify(pruebas));
  mostrarHistorial();
+
  document.getElementById("estado").textContent="Resultado guardado.";
 }
 
 function mostrarHistorial(){
  let pruebas=JSON.parse(localStorage.getItem("pruebasDyno")||"[]");
+
  document.getElementById("historial").innerHTML=
  pruebas.length
- ?pruebas.map((p,i)=>(i+1)+". "+p.fecha+" — "+p.cv+" CV (demo)").join("<br>")
+ ?pruebas.map((p,i)=>
+  '<div class="prueba">'+
+  '<strong>Prueba '+(i+1)+'</strong><br>'+
+  p.fecha+'<br>'+
+  'Potencia máxima: '+p.cv+' CV<br>'+
+  'RPM: '+Number(p.rpm).toLocaleString("es-ES")+
+  '</div>'
+ ).join("")
  :"No hay pruebas guardadas.";
 }
 
