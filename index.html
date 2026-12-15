@@ -1,22 +1,185 @@
-BANCO PRUEBA – PROTOTIPO 1.0
 
-Contenido:
-- index.html: aplicación web de demostración.
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101318">
+<title>BANCO PRUEBA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#101318;color:white;font-family:Arial,sans-serif}
+main{max-width:600px;margin:auto}
+h1{text-align:center;color:#63e6a3;font-size:27px}
+.demo{text-align:center;color:#ffd36b;font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#1b2028;padding:18px;border-radius:14px;margin-bottom:12px}
+small{color:#aab3c0}
+.value{font-size:27px;font-weight:bold;margin-top:10px}
+button{width:100%;padding:15px;margin-top:8px;border:0;border-radius:10px;background:#63e6a3;color:#101318;font-size:15px;font-weight:bold}
+.secondary{background:#303846;color:white}
+input{width:100%;padding:12px;margin-top:7px;background:#101318;color:white;border:1px solid #495463;border-radius:8px;font-size:16px}
+canvas{width:100%;background:#141920;border-radius:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>BANCO PRUEBA</h1>
+<p class="demo">MODO DEMOSTRACIÓN · SIN ESP32</p>
 
-FUNCIONES:
-- Simulación de RPM, velocidad, potencia y par.
-- Gráfica de potencia y par.
-- Inicio, parada y guardado de lanzadas.
-- Historial local.
-- Configuración del rodillo (222 kg, 300 mm, 1 pulso/vuelta).
+<div class="grid">
+<div class="card">
+<small>RPM MOTOR</small>
+<div class="value" id="motor">0</div>
+</div>
+<div class="card">
+<small>RPM RODILLO</small>
+<div class="value" id="rodillo">0</div>
+</div>
+<div class="card">
+<small>POTENCIA</small>
+<div class="value" id="cv">0 CV</div>
+</div>
+<div class="card">
+<small>PAR MOTOR</small>
+<div class="value" id="nm">0 Nm</div>
+</div>
+</div>
 
-IMPORTANTE:
-Los datos de la prueba son simulados. No son mediciones reales ni deben utilizarse para ajustar un motor.
-La aplicación guarda el historial en el almacenamiento local del navegador.
+<div class="card">
+<small>VELOCIDAD</small>
+<div class="value" id="velocidad">0 km/h</div>
+</div>
 
-PARA INSTALARLA EN LA PANTALLA DE INICIO DEL IPHONE:
-El archivo debe estar publicado en una dirección HTTPS para que Safari permita añadirlo como aplicación web.
-Este ZIP todavía no está publicado en Internet. Puedes usar GitHub Pages gratuitamente desde Safari en el iPhone, creando un repositorio y subiendo index.html.
-Después abre la dirección HTTPS del sitio en Safari > Compartir > Añadir a pantalla de inicio.
+<div class="card">
+<h3>Curva de potencia</h3>
+<canvas id="grafica" width="600" height="220"></canvas>
+<button onclick="iniciar()" id="inicio">INICIAR PRUEBA</button>
+<button onclick="detener()" class="secondary">DETENER</button>
+<button onclick="guardar()" class="secondary">GUARDAR RESULTADO</button>
+<button onclick="reiniciar()" class="secondary">REINICIAR</button>
+<p id="estado">Listo para iniciar la prueba.</p>
+</div>
 
-La conexión real con ESP32-S3 todavía no está implementada.
+<div class="card">
+<h3>Configuración del rodillo</h3>
+<label>Peso del rodillo (kg)</label>
+<input id="peso" type="number" value="222">
+<label>Diámetro (mm)</label>
+<input id="diametro" type="number" value="300">
+<label>Pulsos por vuelta</label>
+<input id="pulsos" type="number" value="1">
+</div>
+
+<div class="card">
+<h3>Pruebas guardadas</h3>
+<div id="historial">No hay pruebas guardadas.</div>
+</div>
+
+<p class="demo">Los valores actuales son simulados. Todavía no hay comunicación con el ESP32.</p>
+</main>
+
+<script>
+let intervalo=null;
+let tiempo=0;
+let potenciaMaxima=0;
+let datos=[];
+
+function iniciar(){
+ if(intervalo)return;
+ tiempo=0;
+ potenciaMaxima=0;
+ datos=[];
+ document.getElementById("estado").textContent="Prueba simulada en marcha";
+ intervalo=setInterval(actualizar,150);
+}
+
+function actualizar(){
+ tiempo+=0.15;
+
+ let rpm=Math.round(4500+tiempo*700);
+ if(rpm>13500)rpm=13500;
+
+ let rpmRodillo=Math.round(rpm/48);
+ let cv=Math.max(0,18*Math.sin(Math.PI*Math.min(tiempo/12,1)));
+ let nm=rpm>0?(cv*7023)/rpm:0;
+
+ let diametro=Number(document.getElementById("diametro").value)||300;
+ let velocidad=rpmRodillo*Math.PI*(diametro/1000)*0.06;
+
+ document.getElementById("motor").textContent=rpm.toLocaleString("es-ES");
+ document.getElementById("rodillo").textContent=rpmRodillo;
+ document.getElementById("cv").textContent=cv.toFixed(1)+" CV";
+ document.getElementById("nm").textContent=nm.toFixed(1)+" Nm";
+ document.getElementById("velocidad").textContent=velocidad.toFixed(1)+" km/h";
+
+ potenciaMaxima=Math.max(potenciaMaxima,cv);
+ datos.push(cv);
+ dibujar();
+
+ if(tiempo>=12)detener();
+}
+
+function detener(){
+ if(intervalo){
+ clearInterval(intervalo);
+ intervalo=null;
+ }
+ document.getElementById("estado").textContent=
+ "Prueba detenida. Máximo: "+potenciaMaxima.toFixed(1)+" CV";
+}
+
+function reiniciar(){
+ detener();
+ tiempo=0;
+ potenciaMaxima=0;
+ datos=[];
+ document.getElementById("motor").textContent="0";
+ document.getElementById("rodillo").textContent="0";
+ document.getElementById("cv").textContent="0 CV";
+ document.getElementById("nm").textContent="0 Nm";
+ document.getElementById("velocidad").textContent="0 km/h";
+ document.getElementById("estado").textContent="Listo para iniciar.";
+ dibujar();
+}
+
+function dibujar(){
+ let c=document.getElementById("grafica");
+ let ctx=c.getContext("2d");
+ ctx.clearRect(0,0,c.width,c.height);
+ ctx.strokeStyle="#63e6a3";
+ ctx.lineWidth=4;
+ ctx.beginPath();
+ datos.forEach((v,i)=>{
+ let x=20+i*(560/Math.max(datos.length,1));
+ let y=195-v*8;
+ if(i===0)ctx.moveTo(x,y);
+ else ctx.lineTo(x,y);
+ });
+ ctx.stroke();
+}
+
+function guardar(){
+ let pruebas=JSON.parse(localStorage.getItem("pruebasDyno")||"[]");
+ pruebas.unshift({
+ fecha:new Date().toLocaleString("es-ES"),
+ cv:potenciaMaxima.toFixed(1)
+ });
+ localStorage.setItem("pruebasDyno",JSON.stringify(pruebas));
+ mostrarHistorial();
+ document.getElementById("estado").textContent="Resultado guardado.";
+}
+
+function mostrarHistorial(){
+ let pruebas=JSON.parse(localStorage.getItem("pruebasDyno")||"[]");
+ document.getElementById("historial").innerHTML=
+ pruebas.length
+ ?pruebas.map((p,i)=>(i+1)+". "+p.fecha+" — "+p.cv+" CV (demo)").join("<br>")
+ :"No hay pruebas guardadas.";
+}
+
+mostrarHistorial();
+dibujar();
+</script>
+</body>
+</html>
