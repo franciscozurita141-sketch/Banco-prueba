@@ -6,34 +6,90 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101318">
 <title>BANCO PRUEBA PRO</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:16px;background:#101318;color:white;font-family:Arial,sans-serif}
+body{
+ margin:0;padding:16px;background:#101318;color:white;
+ font-family:Arial,sans-serif
+}
 main{max-width:650px;margin:auto}
 h1{text-align:center;color:#63e6a3;font-size:27px}
 .demo{text-align:center;color:#ffd36b;font-size:12px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card{background:#1b2028;padding:16px;border-radius:14px;margin-bottom:12px}
+.card{
+ background:#1b2028;padding:16px;border-radius:14px;
+ margin-bottom:12px
+}
 small{color:#aab3c0}
 .value{font-size:25px;font-weight:bold;margin-top:10px}
-button{width:100%;padding:14px;margin-top:8px;border:0;border-radius:10px;background:#63e6a3;color:#101318;font-size:14px;font-weight:bold}
+button{
+ width:100%;padding:14px;margin-top:8px;border:0;
+ border-radius:10px;background:#63e6a3;color:#101318;
+ font-size:14px;font-weight:bold
+}
 .secondary{background:#303846;color:white}
 .danger{background:#773b43;color:white}
-input,select{width:100%;padding:12px;margin-top:7px;background:#101318;color:white;border:1px solid #495463;border-radius:8px;font-size:16px}
-canvas{display:block;width:100%;height:auto;background:#141920;border-radius:10px;touch-action:pan-y}
-.leyenda{display:flex;justify-content:space-around;flex-wrap:wrap;gap:9px;margin:12px 0;font-size:12px}
+
+input,select{
+ display:block;
+ width:100%;
+ padding:14px;
+ margin-top:7px;
+ margin-bottom:12px;
+ background:#101318;
+ color:white;
+ border:1px solid #657386;
+ border-radius:8px;
+ font-size:18px;
+ -webkit-appearance:none;
+ appearance:none;
+ pointer-events:auto;
+ -webkit-user-select:text;
+ user-select:text;
+ touch-action:manipulation;
+ position:relative;
+ z-index:2;
+ opacity:1;
+}
+
+input:focus,select:focus{
+ outline:2px solid #63e6a3;
+ border-color:#63e6a3;
+}
+
+canvas{
+ display:block;width:100%;height:auto;
+ background:#141920;border-radius:10px;
+ touch-action:pan-y
+}
+.leyenda{
+ display:flex;justify-content:space-around;
+ flex-wrap:wrap;gap:9px;margin:12px 0;font-size:12px
+}
 .rojo{color:#ff5252}
 .azul{color:#45a3ff}
 .naranja{color:#ffad42}
 .verde{color:#63e6a3}
 .resultado{color:#63e6a3;font-size:14px;line-height:1.7}
-.prueba{padding:12px 0;border-bottom:1px solid #303846;font-size:13px;line-height:1.6}
-.seleccion{background:#101820;border:1px solid #394858;border-radius:12px;padding:13px;margin-top:12px;display:none}
+.prueba{
+ padding:12px 0;border-bottom:1px solid #303846;
+ font-size:13px;line-height:1.6
+}
+.seleccion{
+ background:#101820;border:1px solid #394858;
+ border-radius:12px;padding:13px;margin-top:12px;
+ display:none
+}
 .seleccion h4{margin:0 0 12px;color:#aab3c0;font-size:12px}
-.dato{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:14px}
+.dato{
+ display:flex;justify-content:space-between;
+ align-items:center;padding:7px 0;font-size:14px
+}
 .dato strong{font-size:17px}
 </style>
 </head>
+
 <body>
 <main>
 
@@ -41,69 +97,102 @@ canvas{display:block;width:100%;height:auto;background:#141920;border-radius:10p
 <p class="demo">BANCO DE POTENCIA INERCIAL</p>
 
 <div class="grid">
-<div class="card"><small>RPM MOTOR</small><div class="value" id="motor">0</div></div>
-<div class="card"><small>RPM RODILLO</small><div class="value" id="rodillo">0</div></div>
-<div class="card"><small>POTENCIA</small><div class="value" id="cv">0 CV</div></div>
-<div class="card"><small>PAR MOTOR</small><div class="value" id="nm">0 Nm</div></div>
+ <div class="card">
+  <small>RPM MOTOR</small>
+  <div class="value" id="motor">0</div>
+ </div>
+ <div class="card">
+  <small>RPM RODILLO</small>
+  <div class="value" id="rodillo">0</div>
+ </div>
+ <div class="card">
+  <small>POTENCIA</small>
+  <div class="value" id="cv">0 CV</div>
+ </div>
+ <div class="card">
+  <small>PAR MOTOR</small>
+  <div class="value" id="nm">0 Nm</div>
+ </div>
 </div>
 
 <div class="card">
-<small>VELOCIDAD</small>
-<div class="value" id="velocidad">0 km/h</div>
+ <small>VELOCIDAD</small>
+ <div class="value" id="velocidad">0 km/h</div>
 </div>
 
 <div class="card">
-<h3>Gráfica de potencia</h3>
+ <h3>Gráfica de potencia</h3>
 
-<div class="leyenda" id="leyenda">
-<span class="rojo">● CV actual</span>
-<span class="azul">● RPM actual</span>
-</div>
+ <div class="leyenda" id="leyenda">
+  <span class="rojo">● CV actual</span>
+  <span class="azul">● RPM actual</span>
+ </div>
 
-<canvas id="grafica" width="650" height="340"></canvas>
+ <canvas id="grafica" width="650" height="340"></canvas>
 
-<div class="seleccion" id="seleccion">
-<h4>📍 PUNTO SELECCIONADO</h4>
-<div id="datosSeleccion"></div>
-</div>
+ <div class="seleccion" id="seleccion">
+  <h4>📍 PUNTO SELECCIONADO</h4>
+  <div id="datosSeleccion"></div>
+ </div>
 
-<p class="resultado" id="maximos">Potencia máxima: 0 CV</p>
+ <p class="resultado" id="maximos">Potencia máxima: 0 CV</p>
 
-<button onclick="iniciar()">INICIAR PRUEBA</button>
-<button onclick="detener()" class="secondary">DETENER</button>
-<button onclick="guardar()">GUARDAR RESULTADO</button>
-<button onclick="reiniciar()" class="secondary">REINICIAR</button>
-<p id="estado">Listo para iniciar.</p>
-</div>
-
-<div class="card">
-<h3>Configuración del rodillo</h3>
-<label>Peso del rodillo (kg)</label>
-<input id="peso" type="number" value="222">
-<label>Diámetro (mm)</label>
-<input id="diametro" type="number" value="300">
-<label>Pulsos por vuelta</label>
-<input id="pulsos" type="number" value="1">
+ <button onclick="iniciar()">INICIAR PRUEBA</button>
+ <button onclick="detener()" class="secondary">DETENER</button>
+ <button onclick="guardar()">GUARDAR RESULTADO</button>
+ <button onclick="reiniciar()" class="secondary">REINICIAR</button>
+ <p id="estado">Listo para iniciar.</p>
 </div>
 
 <div class="card">
-<h3>Comparar pruebas anteriores</h3>
-<label>Primera prueba</label>
-<select id="prueba1"></select>
-<label>Segunda prueba</label>
-<select id="prueba2"></select>
-<button onclick="comparar()">COMPARAR DOS PRUEBAS</button>
-<button onclick="verPrimera()" class="secondary">VER PRIMERA PRUEBA</button>
-<button onclick="verActual()" class="secondary">VOLVER A PRUEBA ACTUAL</button>
-<p id="comparacion" class="resultado">Selecciona dos pruebas para compararlas.</p>
+ <h3>Configuración del rodillo</h3>
+
+ <label for="peso">Peso del rodillo (kg)</label>
+ <input id="peso" type="text" inputmode="decimal"
+  autocomplete="off" autocorrect="off" spellcheck="false"
+  value="222">
+
+ <label for="diametro">Diámetro (mm)</label>
+ <input id="diametro" type="text" inputmode="decimal"
+  autocomplete="off" autocorrect="off" spellcheck="false"
+  value="300">
+
+ <label for="pulsos">Pulsos por vuelta</label>
+ <input id="pulsos" type="text" inputmode="numeric"
+  autocomplete="off" autocorrect="off" spellcheck="false"
+  value="1">
+
+ <p class="resultado" id="inercia">
+  Momento de inercia: 2,4975 kg·m²
+ </p>
+ <p class="demo">Modelo: rodillo macizo homogéneo.</p>
 </div>
 
 <div class="card">
-<h3>Historial de pruebas</h3>
-<div id="historial">No hay pruebas guardadas.</div>
+ <h3>Comparar pruebas anteriores</h3>
+
+ <label>Primera prueba</label>
+ <select id="prueba1"></select>
+
+ <label>Segunda prueba</label>
+ <select id="prueba2"></select>
+
+ <button onclick="comparar()">COMPARAR DOS PRUEBAS</button>
+ <button onclick="verPrimera()" class="secondary">VER PRIMERA PRUEBA</button>
+ <button onclick="verActual()" class="secondary">VOLVER A PRUEBA ACTUAL</button>
+
+ <p id="comparacion" class="resultado">
+  Selecciona dos pruebas para compararlas.
+ </p>
+</div>
+
+<div class="card">
+ <h3>Historial de pruebas</h3>
+ <div id="historial">No hay pruebas guardadas.</div>
 </div>
 
 <p class="demo">Modo demostración. Comunicación ESP32 pendiente.</p>
+
 </main>
 
 <script>
@@ -116,6 +205,7 @@ let modoGrafica="actual";
 let pruebaMostrada=null;
 let segundaComparacion=null;
 let seleccionX=null;
+let omegaAnterior=null;
 
 const CLAVE="pruebasDyno";
 const canvas=document.getElementById("grafica");
@@ -127,6 +217,50 @@ const colores={
  rpm2:"#63e6a3"
 };
 
+// CONVERSIÓN DE LOS CAMPOS
+function numero(id){
+ const valor=document.getElementById(id).value
+  .trim().replace(",",".");
+ return Number(valor);
+}
+
+function configuracion(){
+ const masa=numero("peso");
+ const diametro=numero("diametro");
+ const pulsos=numero("pulsos");
+
+ if(!Number.isFinite(masa)||masa<=0||
+    !Number.isFinite(diametro)||diametro<=0||
+    !Number.isFinite(pulsos)||pulsos<1){
+  return null;
+ }
+
+ const radio=diametro/2000;
+ const inercia=0.5*masa*radio*radio;
+
+ return {masa,diametro,pulsos,radio,inercia};
+}
+
+function actualizarInercia(){
+ const c=configuracion();
+
+ if(!c){
+  document.getElementById("inercia").textContent=
+   "Introduce valores válidos.";
+  return;
+ }
+
+ document.getElementById("inercia").textContent=
+  "Momento de inercia: "+c.inercia.toFixed(4)+" kg·m²";
+}
+
+// Actualizar el cálculo al escribir
+["peso","diametro","pulsos"].forEach(id=>{
+ const campo=document.getElementById(id);
+ campo.addEventListener("input",actualizarInercia);
+ campo.addEventListener("change",actualizarInercia);
+});
+
 function obtenerPruebas(){
  try{return JSON.parse(localStorage.getItem(CLAVE)||"[]")}
  catch(e){return []}
@@ -134,6 +268,24 @@ function obtenerPruebas(){
 
 function guardarPruebas(p){
  localStorage.setItem(CLAVE,JSON.stringify(p));
+}
+
+function calcularPotencia(rpmRodillo,dt,config){
+ const omega=rpmRodillo*2*Math.PI/60;
+
+ if(omegaAnterior===null){
+  omegaAnterior=omega;
+  return {cv:0,par:0};
+ }
+
+ const alpha=(omega-omegaAnterior)/dt;
+ omegaAnterior=omega;
+
+ const parRodillo=config.inercia*alpha;
+ const potenciaW=parRodillo*omega;
+ const cv=Math.max(0,potenciaW/735.49875);
+
+ return {cv,par:parRodillo};
 }
 
 function limpiarSeleccion(){
@@ -144,15 +296,17 @@ function limpiarSeleccion(){
 function puntoMasCercano(lista,t){
  if(!lista||!lista.length)return null;
  return lista.reduce((mejor,d)=>
- Math.abs(Number(d.tiempo)-t)<
- Math.abs(Number(mejor.tiempo)-t)?d:mejor);
+  Math.abs(Number(d.tiempo)-t)<
+  Math.abs(Number(mejor.tiempo)-t)?d:mejor);
 }
 
 function seleccionarPunto(e){
  const rect=canvas.getBoundingClientRect();
  const x=(e.clientX-rect.left)*(canvas.width/rect.width);
  const izq=65,der=65;
+
  if(x<izq||x>canvas.width-der)return;
+
  seleccionX=x;
  actualizarSeleccion();
  dibujar();
@@ -173,18 +327,17 @@ function actualizarSeleccion(){
  let html="";
 
  if(modoGrafica==="comparacion"){
-  const p1=pruebaMostrada;
-  const p2=segundaComparacion;
-  const d1=puntoMasCercano(p1?.datos,t);
-  const d2=puntoMasCercano(p2?.datos,t);
+  const d1=puntoMasCercano(pruebaMostrada?.datos,t);
+  const d2=puntoMasCercano(segundaComparacion?.datos,t);
 
   html+=fila("PRUEBA 1 - RPM",d1?Number(d1.rpm).toLocaleString("es-ES")+" RPM":"--",colores.rpm1);
   html+=fila("PRUEBA 1 - POTENCIA",d1?Number(d1.cv).toFixed(2)+" CV":"--",colores.cv1);
   html+=fila("PRUEBA 2 - RPM",d2?Number(d2.rpm).toLocaleString("es-ES")+" RPM":"--",colores.rpm2);
   html+=fila("PRUEBA 2 - POTENCIA",d2?Number(d2.cv).toFixed(2)+" CV":"--",colores.cv2);
  }else{
-  let lista=modoGrafica==="actual"?datos:(pruebaMostrada?.datos||[]);
+  const lista=modoGrafica==="actual"?datos:(pruebaMostrada?.datos||[]);
   const d=puntoMasCercano(lista,t);
+
   if(d){
    html+=fila("RPM MOTOR",Number(d.rpm).toLocaleString("es-ES")+" RPM",colores.rpm1);
    html+=fila("POTENCIA",Number(d.cv).toFixed(2)+" CV",colores.cv1);
@@ -202,37 +355,75 @@ function fila(nombre,valor,color){
 
 function iniciar(){
  if(intervalo)return;
+
+ const config=configuracion();
+
+ if(!config){
+  document.getElementById("estado").textContent=
+   "Introduce una configuración válida del rodillo.";
+  return;
+ }
+
  tiempo=0;
  datos=[];
  potenciaMaxima=0;
  rpmPotenciaMaxima=0;
+ omegaAnterior=null;
+
  modoGrafica="actual";
  pruebaMostrada=null;
  segundaComparacion=null;
+
  limpiarSeleccion();
  actualizarMaximos();
  actualizarLeyenda();
  dibujar();
- document.getElementById("estado").textContent="Prueba simulada en marcha.";
+
+ document.getElementById("estado").textContent=
+  "Prueba de demostración en marcha.";
+
  intervalo=setInterval(actualizar,150);
 }
 
 function actualizar(){
- tiempo+=0.15;
+ const dt=0.15;
+ tiempo+=dt;
+
+ // DATOS SIMULADOS HASTA CONECTAR EL ESP32
  let rpm=Math.min(13500,Math.round(4500+tiempo*700));
- let rpmRodillo=Math.round(rpm/48);
- let cv=Math.max(0,18*Math.sin(Math.PI*Math.min(tiempo/12,1)));
- let nm=rpm>0?(cv*7023)/rpm:0;
- let diametro=Number(document.getElementById("diametro").value)||300;
- let velocidad=rpmRodillo*Math.PI*(diametro/1000)*0.06;
+ let config=configuracion();
 
- document.getElementById("motor").textContent=rpm.toLocaleString("es-ES");
- document.getElementById("rodillo").textContent=rpmRodillo;
- document.getElementById("cv").textContent=cv.toFixed(1)+" CV";
- document.getElementById("nm").textContent=nm.toFixed(1)+" Nm";
- document.getElementById("velocidad").textContent=velocidad.toFixed(1)+" km/h";
+ if(!config){
+  detener();
+  document.getElementById("estado").textContent=
+   "Configuración no válida. Prueba detenida.";
+  return;
+ }
 
- datos.push({rpm,cv,tiempo});
+ let rpmRodillo=rpm/48;
+
+ const calculo=calcularPotencia(rpmRodillo,dt,config);
+ const cv=calculo.cv;
+ const nm=rpm>0?(cv*7023.5)/rpm:0;
+
+ const velocidad=rpmRodillo*Math.PI*
+  (config.diametro/1000)*0.06;
+
+ document.getElementById("motor").textContent=
+  rpm.toLocaleString("es-ES");
+ document.getElementById("rodillo").textContent=
+  Math.round(rpmRodillo);
+ document.getElementById("cv").textContent=
+  cv.toFixed(2)+" CV";
+ document.getElementById("nm").textContent=
+  nm.toFixed(2)+" Nm";
+ document.getElementById("velocidad").textContent=
+  velocidad.toFixed(1)+" km/h";
+
+ datos.push({
+  rpm,rpmRodillo,cv,nm,
+  tiempo:Number(tiempo.toFixed(2))
+ });
 
  if(cv>potenciaMaxima){
   potenciaMaxima=cv;
@@ -241,13 +432,14 @@ function actualizar(){
 
  actualizarMaximos();
  dibujar();
+
  if(tiempo>=12)detener();
 }
 
 function actualizarMaximos(){
  document.getElementById("maximos").textContent=
- "Potencia máxima: "+potenciaMaxima.toFixed(1)+
- " CV a "+rpmPotenciaMaxima.toLocaleString("es-ES")+" RPM";
+  "Potencia máxima: "+potenciaMaxima.toFixed(2)+
+  " CV a "+rpmPotenciaMaxima.toLocaleString("es-ES")+" RPM";
 }
 
 function detener(){
@@ -255,41 +447,65 @@ function detener(){
   clearInterval(intervalo);
   intervalo=null;
  }
+
  document.getElementById("estado").textContent=
- "Prueba detenida. Máximo: "+potenciaMaxima.toFixed(1)+
- " CV a "+rpmPotenciaMaxima.toLocaleString("es-ES")+" RPM";
+  "Prueba detenida. Máximo: "+potenciaMaxima.toFixed(2)+
+  " CV a "+rpmPotenciaMaxima.toLocaleString("es-ES")+" RPM";
 }
 
 function reiniciar(){
  detener();
- tiempo=0;datos=[];potenciaMaxima=0;rpmPotenciaMaxima=0;
- modoGrafica="actual";pruebaMostrada=null;segundaComparacion=null;
+ tiempo=0;
+ datos=[];
+ potenciaMaxima=0;
+ rpmPotenciaMaxima=0;
+ omegaAnterior=null;
+
+ modoGrafica="actual";
+ pruebaMostrada=null;
+ segundaComparacion=null;
+
  limpiarSeleccion();
- ["motor","rodillo"].forEach(id=>document.getElementById(id).textContent="0");
- ["cv","nm","velocidad"].forEach(id=>{
-  document.getElementById(id).textContent=id==="cv"?"0 CV":id==="nm"?"0 Nm":"0 km/h";
+
+ ["motor","rodillo"].forEach(id=>{
+  document.getElementById(id).textContent="0";
  });
+
+ ["cv","nm","velocidad"].forEach(id=>{
+  document.getElementById(id).textContent=
+   id==="cv"?"0 CV":id==="nm"?"0 Nm":"0 km/h";
+ });
+
  document.getElementById("estado").textContent="Listo para iniciar.";
- actualizarMaximos();actualizarLeyenda();dibujar();
+ actualizarMaximos();
+ actualizarLeyenda();
+ dibujar();
 }
 
 function guardar(){
  if(!datos.length){
-  document.getElementById("estado").textContent="No hay datos para guardar.";
+  document.getElementById("estado").textContent=
+   "No hay datos para guardar.";
   return;
  }
+
+ const config=configuracion();
  let pruebas=obtenerPruebas();
+
  pruebas.unshift({
   id:Date.now(),
   fecha:new Date().toLocaleString("es-ES"),
   cv:Number(potenciaMaxima.toFixed(2)),
   rpm:rpmPotenciaMaxima,
+  configuracion:config,
   datos:datos.map(d=>({...d}))
  });
+
  try{
   guardarPruebas(pruebas);
   mostrarHistorial();
-  document.getElementById("estado").textContent="Prueba guardada correctamente.";
+  document.getElementById("estado").textContent=
+   "Prueba guardada correctamente.";
  }catch(e){
   document.getElementById("estado").textContent="No se pudo guardar.";
  }
@@ -298,42 +514,58 @@ function guardar(){
 function mostrarHistorial(){
  let pruebas=obtenerPruebas();
  let historial=document.getElementById("historial");
+
  if(!pruebas.length){
   historial.textContent="No hay pruebas guardadas.";
  }else{
-  historial.innerHTML=pruebas.map((p,i)=>
-   '<div class="prueba"><strong>Prueba '+(i+1)+'</strong><br>'+
-   p.fecha+'<br>Máximo: '+Number(p.cv).toFixed(1)+' CV<br>'+
-   'RPM: '+Number(p.rpm).toLocaleString("es-ES")+
-   '<button class="secondary" onclick="verPrueba('+i+')">VER GRÁFICA</button>'+
-   '<button class="danger" onclick="eliminar('+i+')">ELIMINAR</button></div>'
-  ).join("");
+  historial.innerHTML=pruebas.map((p,i)=>{
+   const c=p.configuracion;
+   const detalle=c?
+    '<br>Rodillo: '+c.masa+' kg / '+c.diametro+' mm':
+    '<br>Configuración antigua';
+
+   return '<div class="prueba"><strong>Prueba '+(i+1)+'</strong><br>'+
+    p.fecha+'<br>Máximo: '+Number(p.cv).toFixed(2)+' CV<br>'+
+    'RPM: '+Number(p.rpm).toLocaleString("es-ES")+
+    detalle+
+    '<button class="secondary" onclick="verPrueba('+i+')">VER GRÁFICA</button>'+
+    '<button class="danger" onclick="eliminar('+i+')">ELIMINAR</button></div>';
+  }).join("");
  }
+
  actualizarSelectores();
 }
 
 function actualizarSelectores(){
  let pruebas=obtenerPruebas();
+
  ["prueba1","prueba2"].forEach(id=>{
   let s=document.getElementById(id);
   let anterior=s.value;
   s.innerHTML="";
+
   pruebas.forEach((p,i)=>{
    let op=document.createElement("option");
    op.value=i;
-   op.textContent="Prueba "+(i+1)+" - "+p.fecha+" - "+Number(p.cv).toFixed(1)+" CV";
+   op.textContent="Prueba "+(i+1)+" - "+p.fecha+
+    " - "+Number(p.cv).toFixed(1)+" CV";
    s.appendChild(op);
   });
-  if(anterior!==""&&pruebas[Number(anterior)])s.value=anterior;
+
+  if(anterior!==""&&pruebas[Number(anterior)]){
+   s.value=anterior;
+  }
  });
 }
 
 function verPrueba(i){
  let p=obtenerPruebas()[i];
  if(!p)return;
+
  modoGrafica="historial";
  pruebaMostrada=p;
  segundaComparacion=null;
+
  limpiarSeleccion();
  actualizarLeyenda();
  actualizarMaximosPrueba(p);
@@ -342,8 +574,8 @@ function verPrueba(i){
 
 function actualizarMaximosPrueba(p){
  document.getElementById("maximos").textContent=
- "Potencia máxima: "+Number(p.cv).toFixed(1)+
- " CV a "+Number(p.rpm).toLocaleString("es-ES")+" RPM";
+  "Potencia máxima: "+Number(p.cv).toFixed(2)+
+  " CV a "+Number(p.rpm).toLocaleString("es-ES")+" RPM";
 }
 
 function verPrimera(){
@@ -355,6 +587,7 @@ function verActual(){
  modoGrafica="actual";
  pruebaMostrada=null;
  segundaComparacion=null;
+
  limpiarSeleccion();
  actualizarLeyenda();
  actualizarMaximos();
@@ -367,52 +600,64 @@ function comparar(){
  let j=Number(document.getElementById("prueba2").value);
 
  if(!pruebas[i]||!pruebas[j]){
-  document.getElementById("comparacion").textContent="Necesitas guardar dos pruebas.";
+  document.getElementById("comparacion").textContent=
+   "Necesitas guardar dos pruebas.";
   return;
  }
+
  if(i===j){
-  document.getElementById("comparacion").textContent="Selecciona dos pruebas diferentes.";
+  document.getElementById("comparacion").textContent=
+   "Selecciona dos pruebas diferentes.";
   return;
  }
+
  if(!pruebas[i].datos?.length||!pruebas[j].datos?.length){
-  document.getElementById("comparacion").textContent="Una de las pruebas no tiene datos.";
+  document.getElementById("comparacion").textContent=
+   "Una de las pruebas no tiene datos.";
   return;
  }
 
  modoGrafica="comparacion";
  pruebaMostrada=pruebas[i];
  segundaComparacion=pruebas[j];
+
  limpiarSeleccion();
  actualizarLeyenda();
 
  document.getElementById("comparacion").textContent=
- "Comparando prueba 1 ("+pruebas[i].cv+" CV) con prueba 2 ("+
- pruebas[j].cv+" CV).";
+  "Comparando prueba 1 ("+pruebas[i].cv+" CV) con prueba 2 ("+
+  pruebas[j].cv+" CV).";
 
  dibujar();
 }
 
 function actualizarLeyenda(){
  const l=document.getElementById("leyenda");
+
  if(modoGrafica==="comparacion"){
   l.innerHTML=
-  '<span class="rojo">● Prueba 1 CV</span>'+
-  '<span class="azul">● Prueba 1 RPM</span>'+
-  '<span class="naranja">● Prueba 2 CV</span>'+
-  '<span class="verde">● Prueba 2 RPM</span>';
+   '<span class="rojo">● Prueba 1 CV</span>'+
+   '<span class="azul">● Prueba 1 RPM</span>'+
+   '<span class="naranja">● Prueba 2 CV</span>'+
+   '<span class="verde">● Prueba 2 RPM</span>';
  }else{
-  l.innerHTML='<span class="rojo">● Potencia CV</span><span class="azul">● RPM motor</span>';
+  l.innerHTML=
+   '<span class="rojo">● Potencia CV</span>'+
+   '<span class="azul">● RPM motor</span>';
  }
 }
 
 function eliminar(i){
  if(!confirm("¿Quieres eliminar esta prueba?"))return;
+
  let pruebas=obtenerPruebas();
  pruebas.splice(i,1);
  guardarPruebas(pruebas);
+
  modoGrafica="actual";
  pruebaMostrada=null;
  segundaComparacion=null;
+
  limpiarSeleccion();
  mostrarHistorial();
  actualizarLeyenda();
@@ -422,15 +667,19 @@ function eliminar(i){
 
 function dibujarLinea(ctx,lista,color,clave,maximo,izq,arriba,ancho,alto){
  if(!lista||!lista.length)return;
+
  ctx.strokeStyle=color;
  ctx.lineWidth=3;
  ctx.beginPath();
+
  lista.forEach((d,i)=>{
   let x=izq+(Number(d.tiempo)/12)*ancho;
   let y=arriba+alto-(Number(d[clave])/maximo)*alto;
+
   if(i===0)ctx.moveTo(x,y);
   else ctx.lineTo(x,y);
  });
+
  ctx.stroke();
 }
 
@@ -447,26 +696,35 @@ function dibujar(){
  let p2=comparacion?segundaComparacion:null;
 
  let lista1=modoGrafica==="actual"?datos:
-  modoGrafica==="historial"?(pruebaMostrada?.datos||[]):(p1?.datos||[]);
+  modoGrafica==="historial"?
+  (pruebaMostrada?.datos||[]):(p1?.datos||[]);
+
  let lista2=p2?.datos||[];
 
- // Escalas comunes: CV izquierda y RPM derecha.
  let maxCV=20,maxRPM=15000;
+
  if(comparacion){
-  [lista1,lista2].forEach(lista=>lista.forEach(d=>{
-   maxCV=Math.max(maxCV,Number(d.cv)||0);
-   maxRPM=Math.max(maxRPM,Number(d.rpm)||0);
-  }));
+  [lista1,lista2].forEach(lista=>{
+   lista.forEach(d=>{
+    maxCV=Math.max(maxCV,Number(d.cv)||0);
+    maxRPM=Math.max(maxRPM,Number(d.rpm)||0);
+   });
+  });
  }
+
  maxCV=Math.ceil(maxCV/5)*5;
  maxRPM=Math.ceil(maxRPM/2500)*2500;
 
  ctx.font="12px Arial";
+
  for(let i=0;i<=4;i++){
   let y=arriba+alto*i/4;
+
   ctx.strokeStyle="#303846";
   ctx.beginPath();
-  ctx.moveTo(izq,y);ctx.lineTo(w-der,y);ctx.stroke();
+  ctx.moveTo(izq,y);
+  ctx.lineTo(w-der,y);
+  ctx.stroke();
 
   ctx.fillStyle="#ff5252";
   ctx.textAlign="right";
@@ -474,7 +732,10 @@ function dibujar(){
 
   ctx.fillStyle="#45a3ff";
   ctx.textAlign="left";
-  ctx.fillText(Math.round(maxRPM*(4-i)/4).toLocaleString("es-ES"),w-der+7,y+4);
+  ctx.fillText(
+   Math.round(maxRPM*(4-i)/4).toLocaleString("es-ES"),
+   w-der+7,y+4
+  );
 
   ctx.fillStyle="#aab3c0";
   ctx.textAlign="center";
@@ -489,9 +750,6 @@ function dibujar(){
  ctx.stroke();
 
  if(comparacion){
-  // CUATRO LÍNEAS INDEPENDIENTES.
-  // Prueba 1: rojo = CV, azul = RPM.
-  // Prueba 2: naranja = CV, verde = RPM.
   dibujarLinea(ctx,lista1,colores.cv1,"cv",maxCV,izq,arriba,ancho,alto);
   dibujarLinea(ctx,lista1,colores.rpm1,"rpm",maxRPM,izq,arriba,ancho,alto);
   dibujarLinea(ctx,lista2,colores.cv2,"cv",maxCV,izq,arriba,ancho,alto);
@@ -505,15 +763,18 @@ function dibujar(){
  ctx.fillStyle="#ff5252";
  ctx.textAlign="left";
  ctx.fillText("CV",5,15);
+
  ctx.fillStyle="#45a3ff";
  ctx.textAlign="right";
  ctx.fillText("RPM",w-5,15);
+
  ctx.fillStyle="#aab3c0";
  ctx.textAlign="center";
  ctx.fillText("TIEMPO",w/2,h-3);
 
  if(seleccionX!==null){
   let x=Math.max(izq,Math.min(izq+ancho,seleccionX));
+
   ctx.save();
   ctx.strokeStyle="#ffffff";
   ctx.lineWidth=1.5;
@@ -525,6 +786,7 @@ function dibujar(){
   ctx.restore();
 
   let t=((x-izq)/ancho)*12;
+
   let listas=comparacion?[lista1,lista2]:[lista1];
   let cols=comparacion?
    [[colores.cv1,colores.rpm1],[colores.cv2,colores.rpm2]]:
@@ -533,9 +795,12 @@ function dibujar(){
   listas.forEach((lista,n)=>{
    let d=puntoMasCercano(lista,t);
    if(!d)return;
-   [["cv",cols[n][0],maxCV],["rpm",cols[n][1],maxRPM]].forEach(([key,color,max])=>{
+
+   [["cv",cols[n][0],maxCV],["rpm",cols[n][1],maxRPM]]
+   .forEach(([key,color,max])=>{
     let px=izq+(Number(d.tiempo)/12)*ancho;
     let py=arriba+alto-(Number(d[key])/max)*alto;
+
     ctx.fillStyle=color;
     ctx.beginPath();
     ctx.arc(px,py,6,0,Math.PI*2);
@@ -545,6 +810,7 @@ function dibujar(){
  }
 }
 
+actualizarInercia();
 mostrarHistorial();
 actualizarLeyenda();
 dibujar();
